@@ -13,6 +13,29 @@ SmartDeploy is a beginner-friendly DevOps portfolio project. It demonstrates a P
 
 > This is a learning demo, not a production monitoring platform. The in-memory error list resets when the application restarts. The AI endpoint is optional and should only receive synthetic, non-sensitive demo logs.
 
+## System Architecture & Workflow
+
+```mermaid
+flowchart TD
+    Dev[Developer Pushes Code to GitHub] --> CI[GitHub Actions CI Pipeline]
+    
+    subgraph CI_Pipeline [Automated CI/CD Verification]
+        CI --> Tests[Run Unit Tests: unittest]
+        Tests --> Build[Build Docker Image: smartdeploy:1.0]
+    end
+
+    Build --> Container[Run Flask App in Container :5000]
+
+    subgraph Runtime [Failure Detection & Diagnosis Flow]
+        Container --> Health[GET /health: Status Check]
+        Container --> Sim[GET /simulate-failure: missing_env / database_timeout / port]
+        Sim --> Log[(In-Memory Error Log: Last 20)]
+        Log --> Rule[GET /diagnose: Rule-Based Root Cause]
+        Log -.->|Optional API Key| AI[GET /ai-diagnose: LLM Troubleshooting]
+    end
+```
+
+
 ## Project structure
 
 ```text
